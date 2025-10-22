@@ -65,28 +65,10 @@ static int ptp_clock_nxp_enet_adjust(const struct device *dev,
 					int increment)
 {
 	struct ptp_clock_nxp_enet_data *data = dev->data;
-	int ret = 0;
-	int key;
 
-	if ((increment <= (int32_t)(-NSEC_PER_SEC)) ||
-			(increment >= (int32_t)NSEC_PER_SEC)) {
-		ret = -EINVAL;
-	} else {
-		key = irq_lock();
-		if (data->base->ATPER != NSEC_PER_SEC) {
-			ret = -EBUSY;
-		} else {
-			/* Seconds counter is handled by software. Change the
-			 * period of one software second to adjust the clock.
-			 */
-			data->base->ATPER = NSEC_PER_SEC - increment;
-			ret = 0;
-		}
-		irq_unlock(key);
-	}
+	ENET_Ptp1588JumpTimer(data->base, increment);
 
-	return ret;
-
+	return 0;
 }
 
 static int ptp_clock_nxp_enet_rate_adjust(const struct device *dev,
